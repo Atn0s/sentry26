@@ -1,0 +1,4 @@
+std_msgs/Header header
+uint8 race_type
+uint8 race_stage
+uint16 stage_remain_time

@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>implemention</name>
+  <version>0.0.1</version>
+  <description>
+    Merge multiple Livox CustomMsg point clouds with extrinsic calibration.
+  </description>
+
+  <maintainer email="you@example.com">your_name</maintainer>
+  <license>MIT</license>
+
+  <!-- 构建工具 -->
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- 运行依赖 -->
+  <depend>rclcpp</depend>
+  <depend>livox_ros_driver2</depend>
+  <depend>message_filters</depend>
+  <depend>eigen</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

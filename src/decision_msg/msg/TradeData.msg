@@ -1,0 +1,4 @@
+std_msgs/Header header
+uint8 remote_exchange_times
+uint16 local_exchange_amount
+uint8  remote_therapy_times

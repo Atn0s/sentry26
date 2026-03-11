@@ -1,0 +1,10 @@
+std_msgs/Header header
+float32 confidence_1_r
+float32 distance_1_r
+uint8 id_1_r
+float32 confidence_2_r
+float32 distance_2_r
+uint8 id_2_r
+float32 confidence_3_r
+float32 distance_3_r
+uint8 id_3_r
