@@ -4,7 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
 #include <nav2_msgs/action/navigate_to_pose.hpp>
-#include <geometry_msgs/msg/pose_with_covariance_stamped.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 #include "behaviortree_cpp/action_node.h"
 #include <cmath>
 
@@ -41,7 +41,7 @@ namespace rm_decision
         std::shared_ptr<GoalHandleNav> current_goal_handle_;
         
         // 位置订阅和目标位置
-        rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pose_sub_;
+        rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr pose_sub_;
         double current_x_ = 0.0;
         double current_y_ = 0.0;
         double target_x_ = 0.0;
@@ -52,7 +52,7 @@ namespace rm_decision
         void result_callback(const GoalHandleNav::WrappedResult &result);
         
         // 位置回调
-        void pose_callback(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg);
+        void pose_callback(const nav_msgs::msg::Odometry::SharedPtr msg);
         
         // 检查是否真的到达目标（距离验证）
         bool verify_goal_reached(double tolerance = 0.5);

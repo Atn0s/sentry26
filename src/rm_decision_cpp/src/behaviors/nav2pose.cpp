@@ -1,6 +1,7 @@
 #include "rm_decision_cpp/behaviors/nav2pose.hpp"
 #include <tf2/LinearMath/Quaternion.h>
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
+#include <nav_msgs/msg/odometry.hpp>
 
 namespace rm_decision
 {
@@ -11,14 +12,13 @@ namespace rm_decision
         action_client_ = rclcpp_action::create_client<NavigateToPose>(node_, "navigate_to_pose");
 
         // 订阅小车当前位置（slam_toolbox发布的/pose话题）
-        pose_sub_ = node_->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
+        pose_sub_ = node_->create_subscription<nav_msgs::msg::Odometry>(
             "/state_estimation", 10,
             std::bind(&Nav2Pose::pose_callback, this, std::placeholders::_1));
     }
 
-    void Nav2Pose::pose_callback(const geometry_msgs::msg::PoseWithCovarianceStamped::SharedPtr msg)
+    void Nav2Pose::pose_callback(const nav_msgs::msg::Odometry::SharedPtr msg)
     {
-        // PoseWithCovarianceStamped 有两层 pose
         current_x_ = msg->pose.pose.position.x;
         current_y_ = msg->pose.pose.position.y;
         position_valid_ = true;
