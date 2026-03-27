@@ -29,6 +29,7 @@ rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/referee/ProjectileAllowance.msg"
 
   # Other messages
+  "msg/decision/AutoAimInfo.msg"
   "msg/referee/GameState.msg"
   "msg/referee/SentryCmd.msg"
   "msg/ChassisCmd.msg"

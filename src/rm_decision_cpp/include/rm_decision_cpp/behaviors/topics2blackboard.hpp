@@ -15,6 +15,7 @@
 #include "auto_aim_interfaces/msg/status.hpp"         // 自瞄状态
 #include "geometry_msgs/msg/pose_stamped.hpp"
 #include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
+#include "rm_interfaces/msg/auto_aim_info.hpp"         
 
 namespace rm_decision
 {
@@ -38,6 +39,9 @@ namespace rm_decision
         rclcpp::Subscription<auto_aim_interfaces::msg::Status>::SharedPtr autoaim_sub_;
         // 假设底盘反馈也通过一个 Topic 发送
         rclcpp::Subscription<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr self_pose_sub_;
+        rclcpp::Publisher<rm_interfaces::msg::AutoAimInfo>::SharedPtr auto_aim_info_pub_;
+        uint8_t current_game_progress_ = 0;
+        uint8_t is_red_team_ = 2;
 
         // Callbacks
         void game_status_cb(const rm_interfaces::msg::GameStatus::SharedPtr msg);
@@ -45,6 +49,7 @@ namespace rm_decision
         void hurt_data_cb(const rm_interfaces::msg::HurtData::SharedPtr msg);
         void projectile_cb(const rm_interfaces::msg::ProjectileAllowance::SharedPtr msg);
         void event_data_cb(const rm_interfaces::msg::EventData::SharedPtr msg);
+        void publishGameInfoToAutoAim();
 
         std::shared_ptr<rclcpp::Node> node_;
     };

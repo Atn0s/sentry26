@@ -30,26 +30,6 @@ from nav2_common.launch import RewrittenYaml
 def generate_launch_description():
     # Get the launch directory
     bringup_dir = get_package_share_directory('sentry_bringup')
-
-    fake_joint_node=Node(
-        package='cmd_chassis',
-        executable='fake_joint',
-        output='screen'
-    )
-    
-    twist_transformer_node=Node(
-        package='cmd_chassis',
-        executable='twist_transformer',
-        output='screen',
-            arguments=['--ros-args', '-p', 'chassis_frame:=chassis_link'],
-    )
-
-    map_odom_trans = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=['--frame-id', 'map','--child-frame-id', 'odom'],
-        output='screen'
-    )
     
     mapping = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(
@@ -65,50 +45,37 @@ def generate_launch_description():
         )
     )
 
-    start_decision = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(os.path.join(
-            get_package_share_directory('rm_decision_cpp'),'launch','run.launch.py'
-            )
-        )
-    )
-
-    start_control_panel = Node(
-        package='control_panel',
-        executable='control_panel',
-        output='screen'
-    )
-
     start_communication = Node(
         package='communication',
         executable='communication',
-        name='communication_node',
-        output='screen'
     )
 
-    delayed_start_navigation = TimerAction(
-        period=10.0,
-        actions=[
-            # start_slope_and_stair_detection,
-            start_navigation,
-            # start_control_panel
-        ]
+    start_virtual_base_link = Node(
+        package='virtual_base_link',
+        executable='virtual_base_link_publisher',
     )
 
-    delayed_start_decision = TimerAction(
-        period=15.0,
-        actions=[
-            start_decision
-        ]
+    start_mode_aggregator = Node(
+            package='mode_aggregator',
+            executable='mode_aggregator_node',
+        )
+    
+    #ros2 launch rm_decision_cpp run.launch.py
+
+    decision_dir = get_package_share_directory('rm_decision_cpp')
+    start_decision = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(
+            decision_dir,'launch','run.launch.py'
+            )
+        )
     )
     
     ld = LaunchDescription()
 
-    # ld.add_action(fake_joint_node)
-    # ld.add_action(twist_transformer_node)
-    # ld.add_action(map_odom_trans)
     ld.add_action(mapping)
+    ld.add_action(start_virtual_base_link)
     ld.add_action(start_communication)  # 启动通信节点
-    ld.add_action(delayed_start_navigation)
-    #ld.add_action(delayed_start_decision)  # 不用自动决策的时候这个不用开
+    ld.add_action(start_navigation)
+    ld.add_action(start_decision)
 
     return ld

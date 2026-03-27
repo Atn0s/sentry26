@@ -41,7 +41,10 @@ namespace rm_decision
                 setOutput("self_pose", pose_stamped); 
             });
 
-        // 3. 初始化所有黑板变量的默认值（避免行为树启动时使用未初始化的变量）
+        // 3. 初始发布者
+        auto_aim_info_pub_ = node_->create_publisher<rm_interfaces::msg::AutoAimInfo>("auto_aim/info", 10);
+
+        // 4. 初始化所有黑板变量的默认值（避免行为树启动时使用未初始化的变量）
         setOutput("robot_id", 0);
         setOutput("is_red_team", false);
         setOutput("current_HP", static_cast<uint16_t>(400));
@@ -85,6 +88,8 @@ namespace rm_decision
     {
         setOutput("game_progress", static_cast<int>(msg->game_progress));
         setOutput("stage_remain_time", msg->stage_remain_time);
+        current_game_progress_ = msg->game_progress;
+        publishGameInfoToAutoAim(); // 每次游戏状态更新时发布综合信息给自瞄模块
     }
 
     // 0x0201 - 核心：机器人基本状态与阵营识别
@@ -96,6 +101,11 @@ namespace rm_decision
 
         // 官方规则：1-99为红方，101-199为蓝方
         bool is_red = (msg->robot_id < 100);
+        if (is_red != is_red_team_)
+        {
+            is_red_team_ = is_red;
+            publishGameInfoToAutoAim(); // 阵营变化时也更新自瞄模块的相关信息
+        }
         setOutput("is_red_team", is_red);
     }
 
@@ -124,6 +134,15 @@ namespace rm_decision
 
         // 2. 解析己方补给区占领状态 - bit 2
         setOutput("supply_zone_occupation", msg->supply_3_occupation);
+    }
+
+    void Topics2Blackboard::publishGameInfoToAutoAim()
+    {
+        // 这个函数可以在每次相关数据更新时调用，发布一个综合的AutoAimInfo消息
+        rm_interfaces::msg::AutoAimInfo info;
+        info.game_progress = current_game_progress_;
+        info.is_red_team = is_red_team_;
+        auto_aim_info_pub_->publish(info);
     }
 
     BT::NodeStatus Topics2Blackboard::tick()

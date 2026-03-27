@@ -133,6 +133,10 @@ namespace rm_decision
         RCLCPP_INFO(node_->get_logger(), "PatrolMove: Navigating to point %zu [%.2f, %.2f, %.2f]",
                     current_point_idx_, p.x, p.y, p.yaw);
         action_client_->async_send_goal(goal_msg, send_goal_options);
+
+        // 🎯 进入巡逻模式时，切换姿态为进攻模式 (1)
+        RCLCPP_WARN(node_->get_logger(), "========== Sentry Mode Switched to: ATTACK (进攻模式) ==========");
+
         current_nav_status_ = BT::NodeStatus::RUNNING;
     }
 

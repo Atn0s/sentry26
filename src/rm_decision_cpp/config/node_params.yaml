@@ -31,9 +31,9 @@
     logic:
       # --- 回血逻辑 ---
       # 比赛剩余时间 > 90s (1.5min) 时的触发回血阈值
-      hp_threshold_early: 150
+      hp_threshold_early: 20
       # 比赛剩余时间 <= 90s 时的触发回血阈值 (后期拼命，降低撤退标准)
-      hp_threshold_late: 80
+      hp_threshold_late: 10
       # 回满判断余量：current_HP >= (maximum_HP - hp_full_offset) 时认为回满
       hp_full_offset: 10
 
@@ -58,10 +58,7 @@
     # 巡逻点配置 (从 YAML 数组读取，PatrolMove 节点使用)
     # =========================================================================
     # 格式: [x, y, yaw, x, y, yaw, ...]（一维数组，每3个元素为一组）
-    patrol_points: [5.7, -1.8, 0.0,
-                   4.3, -1.8, 0.0,
-                   4.3, -3.2, 0.0,
-                   5.7, -3.2, 0.0]
+    patrol_points: [5.0, -2.5, 0.0]
 
     # 每个巡逻点的停留时间（毫秒），到达目标后等待此时间再前往下一点
     patrol_dwell_time_ms: 5000

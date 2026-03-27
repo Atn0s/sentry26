@@ -1,0 +1,2 @@
+uint8 game_progress
+uint8 is_red_team

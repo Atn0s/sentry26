@@ -40,15 +40,25 @@ private:
         "cmd_vel", 10,
         std::bind(&CommunicationNode::onCmdVel, this, std::placeholders::_1));
 
-    // 底盘小陀螺模式切换
-    sub_chassis_mode_ = this->create_subscription<std_msgs::msg::UInt8>(
-        "chassis/mode_cmd", 10,
-        std::bind(&CommunicationNode::onChassisMode, this, std::placeholders::_1));
+    // // 底盘小陀螺模式切换
+    // sub_chassis_mode_ = this->create_subscription<std_msgs::msg::UInt8>(
+    //     "chassis/mode_cmd", 10,
+    //     std::bind(&CommunicationNode::onChassisMode, this, std::placeholders::_1));
 
-    // 大云台扫描控制
-    sub_gimbal_scan_ = this->create_subscription<std_msgs::msg::Bool>(
-        "gimbal/scan_cmd", 10,
-        std::bind(&CommunicationNode::onGimbalScan, this, std::placeholders::_1));
+    // // 大云台扫描控制
+    // sub_gimbal_scan_ = this->create_subscription<std_msgs::msg::Bool>(
+    //     "gimbal/scan_cmd", 10,
+    //     std::bind(&CommunicationNode::onGimbalScan, this, std::placeholders::_1));
+
+    // // 哨兵姿态控制
+    // sub_sentry_mode_ = this->create_subscription<std_msgs::msg::UInt8>(
+    //     "/sentry_mode", 10,
+    //     std::bind(&CommunicationNode::onSentryMode, this, std::placeholders::_1));
+
+    // 哨兵小陀螺，大云台，超级电容总控
+    sub_robot_spin_mode_ = this->create_subscription<std_msgs::msg::UInt8>(
+        "robot/spin_mode", 10,
+        std::bind(&CommunicationNode::onRobotSpinMode, this, std::placeholders::_1));
   }
 
   // ========== 初始化发布者（串口 → ROS2）==========
@@ -76,29 +86,56 @@ private:
   void onCmdVel(const geometry_msgs::msg::Twist::SharedPtr msg)
   {
     msg_move_cmd_t move_cmd;
-    move_cmd.vx = static_cast<float>(msg->linear.x * 1.5);
-    move_cmd.vy = static_cast<float>(-msg->linear.y * 1.5); // +0.0f 消除 IEEE 754 负零(-0.0f)
-    move_cmd.vw = static_cast<float>(msg->angular.z * 1.5);
+    move_cmd.vx = static_cast<float>(msg->linear.x * 2.0);
+    move_cmd.vy = static_cast<float>(-msg->linear.y * 2.0); // +0.0f 消除 IEEE 754 负零(-0.0f)
+    move_cmd.vw = static_cast<float>(msg->angular.z * 2.0);
     move_cmd.top_flag = 0;
 
     rs_send(MSG_MOVE_CMD_ID, (uint8_t *)&move_cmd, sizeof(msg_move_cmd_t));
-    
   }
 
-  void onChassisMode(const std_msgs::msg::UInt8::SharedPtr msg)
-  {
-    uint8_t mode = msg->data; // 0: Normal, 1: Gyro
-    chassis_mode_cmd_t chassis_mode_cmd;
-    chassis_mode_cmd.chassis_mode = mode;
-    rs_send(MSG_CHASSIS_MODE_ID, (uint8_t *)&chassis_mode_cmd, sizeof(chassis_mode_cmd_t));
-  }
+  // void onChassisMode(const std_msgs::msg::UInt8::SharedPtr msg)
+  // {
+  //   uint8_t mode = msg->data; // 0: Normal, 1: Gyro
+  //   chassis_mode_cmd_t chassis_mode_cmd;
+  //   chassis_mode_cmd.chassis_mode = mode;
+  //   rs_send(MSG_CHASSIS_MODE_ID, (uint8_t *)&chassis_mode_cmd, sizeof(chassis_mode_cmd_t));
+  // }
 
-  void onGimbalScan(const std_msgs::msg::Bool::SharedPtr msg)
+  // void onGimbalScan(const std_msgs::msg::Bool::SharedPtr msg)
+  // {
+  //   uint8_t enable = msg->data ? 1 : 0;
+  //   gimbal_mode_cmd_t gimbal_mode_cmd;
+  //   gimbal_mode_cmd.gimbal_mode = enable;
+  //   rs_send(MSG_GIMBAL_MODE_ID, (uint8_t *)&gimbal_mode_cmd, sizeof(gimbal_mode_cmd_t));
+  // }
+
+  // void onSentryMode(const std_msgs::msg::UInt8::SharedPtr msg)
+  // {
+  //   uint32_t posture = msg->data;
+  //   // 确保姿态值在合法范围内 (1: 进攻, 2: 防御, 3: 移动)
+  //   if (posture < 1 || posture > 3)
+  //     posture = 3;
+
+  //   // 构造发送包，将目标姿态放到 bit 21-22 位置，其他位默认设为 0
+  //   uint32_t local_sentry_cmd = (posture << 21);
+
+  //   sentry_cmd_t sentry_cmd_pack;
+  //   sentry_cmd_pack.sentry_cmd = local_sentry_cmd;
+  //   rs_send(SENTRY_CMD_ID, (uint8_t *)&sentry_cmd_pack, sizeof(sentry_cmd_t));
+  // }
+
+  void onRobotSpinMode(const std_msgs::msg::UInt8::SharedPtr msg)
   {
-    uint8_t enable = msg->data ? 1 : 0;
-    gimbal_mode_cmd_t gimbal_mode_cmd;
-    gimbal_mode_cmd.gimbal_mode = enable;
-    rs_send(MSG_GIMBAL_MODE_ID, (uint8_t *)&gimbal_mode_cmd, sizeof(gimbal_mode_cmd_t));
+    uint8_t mode = msg->data; // bit0: chassis mode, bit1: gimbal scan, bit2: supercap mode
+    robot_spin_cmd_t robot_spin_cmd;
+    robot_spin_cmd.robot_spin_mode = mode;
+    for(int i = 0; i < 10;i++)
+    {
+      rs_send(ROBOT_SPIN_CMD_ID, (uint8_t *)&robot_spin_cmd, sizeof(robot_spin_cmd_t));
+      rclcpp::sleep_for(std::chrono::milliseconds(50)); // 10ms 间隔发送，确保命令被接收
+      RCLCPP_INFO(this->get_logger(), "Sent robot_spin_mode command: 0x%02X", mode);
+    }
   }
 
   // ========== 定时器回调（读取串口数据并发布到 ROS2）==========
@@ -189,8 +226,10 @@ private:
 private:
   // 订阅者
   rclcpp::Subscription<geometry_msgs::msg::Twist>::SharedPtr sub_cmd_vel_;
-  rclcpp::Subscription<std_msgs::msg::UInt8>::SharedPtr sub_chassis_mode_;
-  rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr sub_gimbal_scan_;
+  // rclcpp::Subscription<std_msgs::msg::UInt8>::SharedPtr sub_chassis_mode_;
+  // rclcpp::Subscription<std_msgs::msg::Bool>::SharedPtr sub_gimbal_scan_;
+  // rclcpp::Subscription<std_msgs::msg::UInt8>::SharedPtr sub_sentry_mode_;
+  rclcpp::Subscription<std_msgs::msg::UInt8>::SharedPtr sub_robot_spin_mode_;
 
   // 发布者
   rclcpp::Publisher<rm_interfaces::msg::GameStatus>::SharedPtr pub_game_status_;

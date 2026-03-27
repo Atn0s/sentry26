@@ -34,7 +34,7 @@
                  <SetGimbalScan name="StopScan" enable="false"/>
               </Precondition>
               <!-- 否则，持续开启大云台匀速自旋搜敌 -->
-              <SetGimbalScan name="StartScan" enable="true"/>
+              <SetGimbalScan name="StartScan" enable="false"/>
             </ReactiveFallback>
 
             <!-- 分支二：底盘移动策略 -->
@@ -57,10 +57,12 @@
 
               <!-- [优先级2] 占点与巡逻逻辑 -->
               <SequenceWithMemory name="ObjectiveLogic">
+                <SetSupercapacitorMode name="EnableSupercapacitor" mode="1" />
                 <SetChassisMode name="CloseGyroForFastMove" mode="0" chassis_spin_state="{chassis_spin_state}"/>
                 <!-- 前往地图中心控制区 -->
                 <Nav2Pose name="GoToControlZone" location="control_zone"/>
                 <!-- 到达后开启小陀螺 -->
+                <SetSupercapacitorMode name="DisableGyroForCombat" mode="0" />
                 <SetChassisMode name="OpenGyroForCombat" mode="1" chassis_spin_state="{chassis_spin_state}"/> <!-- 1: GYRO -->
                 <!-- 在控制区内执行边开小陀螺边巡逻，每个点停留 patrol_dwell_time_ms 后前往下一点 -->
                 <PatrolMove name="CombatPatrol"/>

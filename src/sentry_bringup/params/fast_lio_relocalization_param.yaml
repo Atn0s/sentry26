@@ -43,7 +43,7 @@
                             0., 0., -1.]
 
         publish:
-            path_en: false                # true: publish Path
+            path_en: false               # true: publish Path
             effect_map_en: false         # true: publish Effects
             map_en: false                 # true: publish Map cloud
             scan_publish_en:  true       # false: close all the point cloud output

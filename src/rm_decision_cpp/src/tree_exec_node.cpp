@@ -61,6 +61,7 @@ int main(int argc, char **argv)
   // 底盘与云台控制节点
   factory.registerNodeType<SetChassisMode>("SetChassisMode", node);
   factory.registerNodeType<SetGimbalScan>("SetGimbalScan", node);
+  factory.registerNodeType<SetSupercapacitorMode>("SetSupercapacitorMode", node);
 
   // 2026 裁判系统指令节点
   factory.registerNodeType<SentryDecisionCmd>("SentryDecisionCmd", node);

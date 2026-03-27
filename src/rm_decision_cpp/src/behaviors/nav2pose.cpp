@@ -131,6 +131,9 @@ namespace rm_decision
         RCLCPP_INFO(node_->get_logger(), "Nav2: Sending goal to %s [%.2f, %.2f, %.2f]",
                     location.c_str(), x, y, yaw);
 
+        // 🎯 导航移动操作时，切换姿态为移动模式 (3)
+        RCLCPP_WARN(node_->get_logger(), "========== Sentry Mode Switched to: MOVE (移动模式) ==========");
+
         nav_result_ = BT::NodeStatus::RUNNING;
         return BT::NodeStatus::RUNNING;
     }

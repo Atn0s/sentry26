@@ -88,7 +88,6 @@ def generate_launch_description():
     )
             
     ld = LaunchDescription()
-    ld.add_action(odom_map_trans)
     ld.add_action(terrain_analysis_ext)
     ld.add_action(exchange_filed)
     ld.add_action(sensor_scan_generation)

@@ -43,6 +43,37 @@ namespace rm_decision
         return BT::NodeStatus::SUCCESS;
     }
 
+    SetSupercapacitorMode::SetSupercapacitorMode(const std::string &name, const BT::NodeConfig &config,
+                                                 std::shared_ptr<rclcpp::Node> node)
+        : BT::SyncActionNode(name, config), node_(node)
+    {
+        // 创建超级电容模式发布者
+        supercapacitor_mode_pub_ = node_->create_publisher<std_msgs::msg::UInt8>("chassis/supercapacitor_cmd", 10);
+    }
+
+    BT::PortsList SetSupercapacitorMode::providedPorts()
+    {
+        return {BT::InputPort<int>("mode", "0: Disable, 1: Enable")};
+    }
+
+    BT::NodeStatus SetSupercapacitorMode::tick()
+    {
+        int mode = 0;
+        if (!getInput("mode", mode))
+        {
+            return BT::NodeStatus::FAILURE;
+        }
+
+        // 发布超级电容模式命令到电控
+        std_msgs::msg::UInt8 msg;
+        msg.data = mode;
+        supercapacitor_mode_pub_->publish(msg);
+
+        // RCLCPP_INFO(node_->get_logger(), "Decision: Set Supercapacitor Mode to %s",
+        //             (mode == 1 ? "ENABLE" : "DISABLE"));
+        return BT::NodeStatus::SUCCESS;
+    }
+
     // ================= SetGimbalScan 实现 =================
 
     SetGimbalScan::SetGimbalScan(const std::string &name, const BT::NodeConfig &config,

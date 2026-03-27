@@ -61,8 +61,9 @@ typedef enum
     MSG_IMU_INFO_ID = 0x0401,
     MSG_MOVE_CMD_ID = 0x0402,
     GIMBAL_ROTATION_ID = 0x0403,
-    MSG_CHASSIS_MODE_ID = 0x0404,
-    MSG_GIMBAL_MODE_ID = 0x0405,
+    ROBOT_SPIN_CMD_ID = 0x0408,
+    MSG_GIMBAL_MODE_ID = 0x0409,
+    MSG_SENTRY_MODE_ID = 0x0120,
 
 } rs_cmd_id_e;
 
@@ -403,6 +404,11 @@ typedef struct __packed
     uint8_t gimbal_mode;
 } gimbal_mode_cmd_t;
 
+typedef struct __packed
+{
+    uint8_t robot_spin_mode; // bit0: chassis mode, bit1: gimbal scan, bit2: supercap mode
+} robot_spin_cmd_t;
+
 // ==================== ProtocolRS 类（线程安全版本）====================
 class ProtocolRS : public Uart
 {
@@ -481,6 +487,7 @@ private:
     interaction_figure_3_t interaction_figure_3_;
     interaction_figure_4_t interaction_figure_4_;
     ext_client_custom_character_t ext_client_custom_character_;
+    // robot_spin_cmd_t robot_spin_cmd_;
     sentry_cmd_t sentry_cmd_;
     radar_cmd_t radar_cmd_;
 

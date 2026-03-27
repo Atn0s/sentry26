@@ -33,7 +33,7 @@ namespace rm_decision
 
         // 设定回满血的退出阈值 - 必须接近满血才退出（增加稳定性）
         // 使用更高的阈值防止在回血过程中因轻微波动而退出
-        std::uint16_t high_threshold = max_hp - 10;
+        std::uint16_t high_threshold = max_hp - 20;
 
         // 3. 施密特触发器逻辑（带稳定性增强）
         if (is_recovering_)
@@ -58,6 +58,10 @@ namespace rm_decision
             if (hp < low_threshold)
             {
                 is_recovering_ = true; // 触发回血
+                
+                // 🎯 血量过低时，切换姿态为防御模式 (2)
+                RCLCPP_WARN(rclcpp::get_logger("HealthMonitor"), 
+                           "========== Sentry Mode Switched to: DEFENSE (防御模式) ==========");
                 RCLCPP_WARN(rclcpp::get_logger("HealthMonitor"), 
                            "HP critically low (%d < %d). Initiating recovery sequence!", 
                            hp, low_threshold);
